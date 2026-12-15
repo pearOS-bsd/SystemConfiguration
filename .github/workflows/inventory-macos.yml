@@ -1,0 +1,13 @@
+name: inventory (macOS)
+on: [push, workflow_dispatch]
+jobs:
+  inventory:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exports of the system SystemConfiguration vs the upstream configd sources
+        run: sh tools/inventory.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-exports
+          path: out/sc.*
