@@ -3,6 +3,13 @@
 <!-- The job as macOS 26.7.2 has it (configd.tproj/com.apple.configd.plist plus the Mach services of the plug-ins, read with plutil on the Mac). -->
 <plist version="1.0">
 <dict>
+	<!-- XPC_FLAGS: the launchd of a Mac sets it in the environment of every job (libxpc takes bit 0 as "started by launchd", which configd asks with vproc_swap_integer(IS_MANAGED):
+	     without it configd forks to become a daemon and its job ends).  The launchd of pearOS does not set it yet, so the job does. -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>XPC_FLAGS</key>
+		<string>1</string>
+	</dict>
 	<key>_ExponentialThrottling</key> <true/>
 	<key>EnableTransactions</key> <true/>
 	<key>KeepAlive</key> <true/>
