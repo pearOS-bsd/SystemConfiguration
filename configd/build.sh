@@ -17,11 +17,13 @@ F="$O/hdr"; rm -rf "$F" "$O/o" "$O/mig"; mkdir -p "$F/SystemConfiguration" "$F/I
 cp "$U"/SystemConfiguration.fproj/*.h "$F/SystemConfiguration/"
 cp "$U"/nwi/*.h "$U"/dnsinfo/*.h "$F/"
 cp -R "$W/xnu/iokit/IOKit/." "$F/IOKit/"; cp "$IOKIT"/upstream/IOKitUser/*.h "$F/IOKit/"
-for d in pwr_mgt kext hid network usb; do s="$IOKIT/upstream/IOKitUser/$d.subproj"; [ -d "$s" ] && { mkdir -p "$F/IOKit/$d"; cp "$s"/*.h "$F/IOKit/$d/" 2>/dev/null || true; }; done
+for d in pwr_mgt kext hid network usb ps; do s="$IOKIT/upstream/IOKitUser/$d.subproj"; [ -d "$s" ] && { mkdir -p "$F/IOKit/$d"; cp "$s"/*.h "$F/IOKit/$d/" 2>/dev/null || true; }; done
 cp "$IOKIT"/upstream/DiskArbitration/DiskArbitration/*.h "$F/DiskArbitration/"
 cp "$W"/libdispatch/private/*.h "$F/dispatch/"; cp "$W"/libdispatch/os/*.h "$W"/xnu/libkern/os/*.h "$F/os/"; cp "$W"/libplatform/private/os/*.h "$F/os/" 2>/dev/null || true; mkdir -p "$F/device"; cp "$W"/xnu/osfmk/device/*.h "$F/device/"
 # the network headers of XNU with their private parts (-DPRIVATE): the dyld tree has the public halves
 for d in net netinet netinet6 sys; do cp "$W"/xnu/bsd/$d/*.h "$F/$d/"; done
+# rtadv.c, stf.c and manual_v6.c define KERNEL_PRIVATE around in6_var.h: the Mac's header is unifdef'd (nothing of it in in6_var.h), these are not
+sed -i.bak "1s/^/#undef KERNEL_PRIVATE\n/" "$F/netinet6/in6_var.h"; rm -f "$F/netinet6/in6_var.h.bak"
 cp -Rn "$W"/xnu/libsyscall/mach/mach/. "$F/mach/" 2>/dev/null || true; cp "$W"/xnu/osfmk/mach/notify.h "$F/mach/"
 cp "$W"/launchd/liblaunch/bootstrap.h "$F/servers/"; cp "$W"/launchd/liblaunch/vproc*.h "$F/"
 cp "$W"/Libnotify/notify.h "$W"/Libnotify/notify_keys.h "$W"/xnu/libsyscall/wrappers/libproc/libproc.h "$F/"
@@ -79,6 +81,12 @@ for f in "$P"/InterfaceNamer/ifnamer.c "$P"/InterfaceNamer/NetworkInterfaceUtil.
 for f in "$P"/PreferencesMonitor/prefsmon.c "$P"/PreferencesMonitor/prefsmon_log.c "$P"/PreferencesMonitor/preboot.m "$U"/CategoryManager/CategoryManagerServer.c "$U"/CategoryManager/CategoryManagerCommon.c; do cc_one "$f" PreferencesMonitor; done
 for f in "$P"/LinkConfiguration/linkconfig.c "$P"/common/WiFiUtil.m "$P"/Common/WiFiUtil.m "$P"/QoSMarking/qos-marking.m; do [ -f "$f" ] && cc_one "$f" plugin; done
 cc_one "$P"/IPMonitor/Control/IPMonitorControlPrefs.c IPMonitor; cc_one "$P"/InterfaceNamer/Control/InterfaceNamerControlPrefs.c InterfaceNamer; cc_one "$U"/SystemConfiguration.fproj/scprefs_observer.c IPMonitor
+# IPConfiguration.bundle (the bootp project, upstream/bootp): a plug-in configd loads from disk
+B="$R/upstream/bootp"; ipc=""
+mig "$B/bootplib/ipconfig.defs" ipconfig
+for f in report_symptoms.c arp_session.c bootp_session.c dhcp.c FDSet.c ipconfigd.c wireless.c IPConfigurationAgentUtil.c linklocal.c CGA.c manual.c server.c timer.c failover.c DHCPLease.c HostUUID.c ifutil.c rtutil.c sysconfig.c rtadv.c stf.c manual_v6.c DHCPv6Client.c ICMPv6Socket.c DHCPv6Socket.c linklocal_v6.c IPv6AWDReport.m DHCPDUIDIAID.c RTADVSocket.c PvDInfoContext.c; do ipc="$ipc $B/IPConfiguration.bproj/$f"; done
+for f in arp bpflib bsdplib cfutil dhcp_options dhcplib RouterAdvertisement udp_transmit DNSNameList dynarray host_identifier hostlist in_cksum inetroute interfaces ioregpath macnc_options nbimages nbsp netinfo NICache IPConfigurationControlPrefs IPv6Socket ptrlist subnets util IPv4ClasslessRoute IPConfigurationLog DHCPDUID DHCPv6 DHCPv6Options DNSEncryptedServers; do ipc="$ipc $B/bootplib/$f.c"; done
+for f in "$O/mig/ipconfigServer.c" $ipc; do cc_one "$f" IPConfiguration "-DSC_LOG_HANDLE=IPConfigLogGetHandle -I$B/bootplib -I$B/IPConfiguration.bproj -I$B/IPConfiguration_framework -I$B/IPConfigurationHelper"; done
 echo "failed: $fail"
 [ "$fail" = 0 ] && [ -z "$SURVEY" ] || exit $fail
 
@@ -90,12 +98,19 @@ LIBS=""
 stub libobjc /usr/lib/libobjc.A.dylib
 stub libbsm /usr/lib/libbsm.0.dylib
 for f in CoreFoundation:A Foundation:C IOKit:A SystemConfiguration:A Security:A Network:A CoreServices:A DiskArbitration:A; do n=${f%:*}; stub $n "/System/Library/Frameworks/$n.framework/Versions/${f#*:}/$n"; done
+stub libMobileGestalt /usr/lib/libMobileGestalt.dylib
+stub SymptomReporter /System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter
 stub NetworkExtension /System/Library/Frameworks/NetworkExtension.framework/Versions/A/NetworkExtension
 stub CoreWiFi /System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi
 stub DiskManagement /System/Library/PrivateFrameworks/DiskManagement.framework/Versions/A/DiskManagement
 printf -- "--- !tapi-tbd\ntbd-version: 4\ntargets: [ x86_64-macos ]\ninstall-name: '/usr/lib/libSystem.B.dylib'\nexports:\n  - targets: [ x86_64-macos ]\n    symbols: [ dyld_stub_binder ]\n...\n" > "$O/libSystem.tbd"
-"$LD" -arch x86_64 -platform_version macos 14.0 14.0 -undefined dynamic_lookup -e _main -o "$O/configd" "$O"/o/*.o "$O/libSystem.tbd" $LIBS
+"$LD" -arch x86_64 -platform_version macos 14.0 14.0 -undefined dynamic_lookup -e _main -o "$O/configd" $(ls "$O"/o/*.o | grep -v /o/IPConfiguration-) "$O/libSystem.tbd" $LIBS
 echo "built $O/configd"
+C="$O/SystemConfiguration/IPConfiguration.bundle/Contents"; mkdir -p "$C/MacOS"
+"$LD" -arch x86_64 -platform_version macos 14.0 14.0 -undefined dynamic_lookup -bundle -o "$C/MacOS/IPConfiguration" "$O"/o/IPConfiguration-*.o "$O/libSystem.tbd" $LIBS
+echo "built IPConfiguration.bundle"
 "$CC" $CF -x c -std=gnu11 -c "$H/symcheck.c" -o "$O/symcheck.o.check" 2>/dev/null && "$LD" -arch x86_64 -platform_version macos 14.0 14.0 -undefined dynamic_lookup -e _main -o "$O/symcheck" "$O/symcheck.o.check" "$O/libSystem.tbd" $LIBS
-${NM:-/usr/local/llvm21/bin/llvm-nm} -u --format=just-symbols "$O/configd" | grep -v "^$" > "$O/undefined.txt"
+${NM:-/usr/local/llvm21/bin/llvm-nm} -u --format=just-symbols "$O/configd" "$C/MacOS/IPConfiguration" | grep -v ":$" | sort -u | grep -v "^$" > "$O/undefined.txt"
 python3 "$H/bundles.py" "$O/SystemConfiguration" >/dev/null
+# the templates of a new network service: SystemConfiguration.framework reads them from <framework>/Resources
+mkdir -p "$O/SystemConfiguration.framework-Resources"; cp "$U/SystemConfiguration.fproj/NetworkConfiguration.plist" "$O/SystemConfiguration.framework-Resources/"

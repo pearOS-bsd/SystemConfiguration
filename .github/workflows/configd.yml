@@ -3,7 +3,7 @@ name: configd
 # SystemConfiguration.framework: configd/tests/ holds the scutil script and the answer of macOS to compare with (docs development/CONFIGD.md).
 on:
   push:
-    paths: ['configd/**', 'upstream/configd/**', '.github/workflows/configd.yml']
+    paths: ['configd/**', 'upstream/configd/**', 'upstream/bootp/**', '.github/workflows/configd.yml']
   pull_request:
   workflow_dispatch:
 jobs:
@@ -40,10 +40,13 @@ jobs:
             sh SystemConfiguration/configd/build.sh "$PWD/out"
             /usr/local/llvm21/bin/llvm-objdump --macho --private-header out/configd | grep -q EXECUTE
             test -f out/SystemConfiguration/IPMonitor.bundle/Contents/Info.plist
+            /usr/local/llvm21/bin/llvm-objdump --macho --private-header out/SystemConfiguration/IPConfiguration.bundle/Contents/MacOS/IPConfiguration | grep -q BUNDLE
+            test -f out/SystemConfiguration.framework-Resources/NetworkConfiguration.plist
       - uses: actions/upload-artifact@v4
         with:
           name: configd-x86_64
           path: |
             out/configd
             out/SystemConfiguration
+            out/SystemConfiguration.framework-Resources
             out/undefined.txt
