@@ -1,0 +1,64 @@
+  no keys.
+  No such key
+  No such key
+  No such key
+<dictionary> {
+  A : <array> {
+    0 : one
+    1 : two
+    2 : three
+  }
+  AN : <array> {
+    0 : 1
+    1 : 2
+    2 : 3
+  }
+  B : TRUE
+  N : 42
+  S : hello world
+}
+  Key already defined
+<dictionary> {
+  A : <array> {
+    0 : one
+    1 : two
+    2 : three
+  }
+  AN : <array> {
+    0 : 1
+    1 : 2
+    2 : 3
+  }
+  B : TRUE
+  N : 42
+  S : hello world
+}
+<dictionary> {
+  A : <array> {
+    0 : one
+    1 : two
+    2 : three
+  }
+  AN : <array> {
+    0 : 1
+    1 : 2
+    2 : 3
+  }
+  B : TRUE
+  N : 42
+  S : changed
+}
+  subKey [0] = State:/pear/a
+  subKey [1] = State:/pear/b
+  subKey [0] = Setup:/pear/c
+  subKey [1] = State:/pear/a
+  subKey [2] = State:/pear/b
+  notifier key [0] = State:/pear/a
+  no changedKey's.
+   1:51:42.208 changedKey [0] = State:/pear/a
+   1:51:42.209 (+0.000) changedKey [1] = State:/pear/w1
+  no changedKey's.
+   1:51:42.209 (+0.000) changedKey [0] = State:/pear/w1
+  no changedKey's.
+  No such key
+  no keys.

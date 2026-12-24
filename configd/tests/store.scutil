@@ -1,0 +1,43 @@
+list State:/pear/.*
+show State:/pear/a
+get State:/pear/a
+remove State:/pear/a
+d.init
+d.add S "hello world"
+d.add N # 42
+d.add B ? TRUE
+d.add A * one two three
+d.add AN * # 1 2 3
+d.show
+add State:/pear/a
+add State:/pear/a
+show State:/pear/a
+d.add S changed
+set State:/pear/a
+get State:/pear/a
+d.show
+set State:/pear/b
+set Setup:/pear/c
+list State:/pear/.*
+list .*:/pear/.*
+n.add State:/pear/a
+n.add State:/pear/w.* pattern
+n.list
+n.changes
+d.add S again
+set State:/pear/a
+set State:/pear/w1
+n.changes
+n.changes
+remove State:/pear/w1
+n.changes
+n.remove State:/pear/a
+set State:/pear/a
+n.changes
+n.cancel
+remove State:/pear/a
+remove State:/pear/b
+remove Setup:/pear/c
+remove State:/pear/c
+list State:/pear/.*
+quit

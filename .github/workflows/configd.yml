@@ -1,0 +1,49 @@
+name: configd
+# Apple's configd (upstream/configd, unmodified) built on FreeBSD as a Mach-O program (configd/build.sh).  Running it needs darwinator, the shared cache and Apple's
+# SystemConfiguration.framework: configd/tests/ holds the scutil script and the answer of macOS to compare with (docs development/CONFIGD.md).
+on:
+  push:
+    paths: ['configd/**', 'upstream/configd/**', '.github/workflows/configd.yml']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: SystemConfiguration }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/dyld, path: dyld }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/IOKit, path: IOKit }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/SDK, path: SDK }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/libsystem, path: libsystem }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/Foundation, path: Foundation }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/CoreGraphics, path: CoreGraphics }
+      - name: Build on FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.3"
+          usesh: true
+          run: |
+            set -e
+            pkg install -y git python3 perl5 llvm21
+            export PATH="/usr/local/llvm21/bin:$PATH"
+            H=dyld/tools/sdk
+            sh $H/fetch-sources.sh /root/oss && sh $H/build-migcom.sh /root/oss && sh $H/gen-headers.sh /root/oss/inc && sh $H/assemble-sdk.sh /root/oss
+            sh $H/try-appkit.sh /root/oss /nonexistent 0 || true
+            sh SystemConfiguration/configd/build.sh "$PWD/out"
+            /usr/local/llvm21/bin/llvm-objdump --macho --private-header out/configd | grep -q EXECUTE
+            test -f out/SystemConfiguration/IPMonitor.bundle/Contents/Info.plist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: configd-x86_64
+          path: |
+            out/configd
+            out/SystemConfiguration
+            out/undefined.txt

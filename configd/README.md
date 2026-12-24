@@ -1,0 +1,18 @@
+# configd
+
+Apple's `configd` (`upstream/configd`, tag `configd-1405.120.5`, APSL 2.0, unmodified) built as one Mach-O daemon with its built-in plug-ins: IPMonitor,
+InterfaceNamer, KernelEventMonitor, LinkConfiguration, PreferencesMonitor, QoSMarking.
+
+    sh build.sh OUTDIR      # FreeBSD; SDK_WORK (default /root/oss) = the header tree of dyld/tools/sdk
+
+Needs the repositories `IOKit`, `SDK` and `libsystem` next to this one.  Output: `OUTDIR/configd`, the bundle directories
+(`OUTDIR/SystemConfiguration`, for `/System/Library/SystemConfiguration`), `symcheck` + `undefined.txt` (`symcheck undefined.txt` on the target lists the names
+no library there exports).  The launchd job is `launchd/com.apple.configd.plist` (as on macOS 26.7.2).
+
+`compat/` holds our declarations of the interfaces whose headers are not open (Network, NetworkExtension, CoreWiFi, DiskManagement, os_log ...); the code behind
+them is in the frameworks dyld finds at run time.
+
+## Tests
+
+`tests/store.scutil` is a script for Apple's `scutil` (SCDynamicStore: get, set, add, remove, list, patterns, notifications); `tests/mac-store.txt` is what
+macOS 26.7.2 answers.  On pearOS the output is the same except the time stamps of `n.changes`.
