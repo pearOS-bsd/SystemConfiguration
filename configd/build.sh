@@ -35,6 +35,8 @@ for h in IONetworkController IONetworkInterface IONetworkStack IONetworkMedium I
 done
 mkdir -p "$F/ppp"; cp "$W"/ppp/Controller/PPPControllerPriv.h "$W"/ppp/Controller/ppp_msg.h "$F/ppp/"
 cp -R "$H/compat/." "$F/"
+# the commpage headers (assemble-sdk.sh leaves them to build-dyld.sh)
+for d in machine i386; do mkdir -p "$F/$d" "$F/System/$d"; cp "$W/xnu/osfmk/$d/cpu_capabilities.h" "$F/$d/"; cp "$W/xnu/osfmk/$d/cpu_capabilities.h" "$F/System/$d/"; done
 # availability: the macros of the open headers expand to attributes the open tree cannot resolve; empty ones, ahead of the tree's headers (as dyld/tools/sdk/build-dyld.sh does)
 A="$O/avail"; rm -rf "$A"; mkdir -p "$A/os"
 for h in Availability.h AvailabilityMacros.h AvailabilityInternal.h os/availability.h; do
