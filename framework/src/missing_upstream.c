@@ -5,7 +5,7 @@
 /* SCNetworkInterface.c compares interface types with it; the Mac exports both constants */
 const CFStringRef kSCNetworkInterfaceTypeCellular = CFSTR("Cellular");
 
-/* the other constants the Mac exports and the open source does not define (values: dlsym on macOS 26.7.2; framework/test/constants.c compares all exported ones) */
+/* the other constants the Mac exports and the open source does not define (values: dlsym on macOS 26.7.2; the constants section of framework/test/sctest.c compares the exported ones) */
 const CFStringRef kSCDynamicStoreUseHostServer = CFSTR("UseHostServer");
 const CFStringRef kSCEntNetCommCenter = CFSTR("com.apple.CommCenter");
 const CFStringRef kSCPropNetCommCenterAllowNetworkAccess = CFSTR("AllowNetworkAccess");

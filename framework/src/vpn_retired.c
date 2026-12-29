@@ -1,7 +1,7 @@
 /* VPNConfiguration.c and VPNTunnel.c of the open source are empty (the licence header only).  On macOS 26.7.2 the whole VPN plug-in interface is retired: every
  * VPNConfiguration* function returns a constant, and every VPNTunnel* function calls a
  * slot of the tunnel object it is given (read from the disassembly of the Mac's framework, x86_64: lldb di -n; the value in eax before ret, or the offset of the
- * jmp, and nothing else but the stack protector).  These do the same (BSD-2-Clause, ours; framework/test/vpn.c compares the answers).  The arguments are not looked at, as there. */
+ * jmp, and nothing else but the stack protector).  These do the same (BSD-2-Clause, ours; the vpn section of framework/test/sctest.c compares the answers).  The arguments are not looked at, as there. */
 #include <CoreFoundation/CoreFoundation.h>
 #include <stdarg.h>
 int VPNConfigurationConnectionStart(void);

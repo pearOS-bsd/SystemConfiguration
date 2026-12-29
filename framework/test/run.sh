@@ -11,7 +11,7 @@ for s in errors constants keys store prefs network reach connection vpn; do
 	"$T" $s < "$H/../mac-exports-26.7.2.txt" > "$s.mac" 2> "$s.mac.err"; m=$?
 	DYLD_FRAMEWORK_PATH="$FW" "$T" $s < "$H/../mac-exports-26.7.2.txt" > "$s.ours" 2> "$s.ours.err"; o=$?
 	grep -q "$FW" "$s.ours.err" || { echo "$s: ours was not loaded (or died): $(tail -1 "$s.ours.err")"; bad=1; }
-	n=$(diff "$s.mac" "$s.ours" | grep -c '^>')
+	n=$(diff "$s.mac" "$s.ours" | grep -c "^[<>]")
 	echo "$s: $(wc -l < "$s.mac" | tr -d ' ') lines, $n differ, exit $m/$o"
 	[ "$n" = 0 ] && [ "$m" = "$o" ] || bad=1
 done

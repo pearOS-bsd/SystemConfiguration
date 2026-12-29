@@ -38,7 +38,8 @@ SCDConsoleUser SCDHostName SCLocation SCNetwork SCNetworkSettingsManager SCNetwo
 LinkConfiguration VLANConfiguration SCPreferencesPathKey SCNetworkConfigurationInternal SCNetworkCategoryManager SCNetworkInterface SCNetworkProtocol
 SCNetworkService SCNetworkInterfaceProvider SCValidation SCNetworkSet SCNetworkMigration BondConfiguration BridgeConfiguration SCPreferencesKeychainPrivate
 SCNetworkSignature VPNConfiguration SCNetworkCategory VPNTunnel scprefs_observer VPNService VPNAppLayer"
-for n in $SRC; do x=""; case $n in SCPreferencesKeychainPrivate|SCNetworkConnection) x="-include $F_/compat/keychain_decl.h";; esac; cc_one "$S/$n.c" "$x"; done
+for n in $SRC; do x=""; case $n in SCPreferencesKeychainPrivate|SCNetworkConnection) x="-include $F_/compat/keychain_decl.h";;
+	SCDHostName) x="-DSCDynamicStoreCopyComputerName=upstream_SCDynamicStoreCopyComputerName -DSCDynamicStoreCopyLocalHostName=upstream_SCDynamicStoreCopyLocalHostName";; esac; cc_one "$S/$n.c" "$x"; done
 for f in "$S/helper/SCHelper_client.c" "$U/CategoryManager/CategoryManager.c" "$U/CategoryManager/CategoryManagerCommon.c" "$U/IPMonitorControl/IPMonitorControl.c" "$O/mig/configUser.c" "$O/mig/helperUser.c" "$O/mig/pppcontrollerUser.c"; do cc_one "$f"; done
 for f in "$F_"/src/*.c; do [ -f "$f" ] && cc_one "$f"; done
 echo "failed: $fail"
