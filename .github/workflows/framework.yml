@@ -1,0 +1,65 @@
+name: framework
+# SystemConfiguration.framework from Apple's configd sources (framework/build.sh), built on FreeBSD without a Mac: every name the Mac's framework exports must be
+# defined.  The macOS job then runs framework/test/run.sh: the same program on the system's framework and on ours, section by section.
+on:
+  push:
+    paths: ['framework/**', 'configd/headers.sh', 'configd/compat/**', 'upstream/configd/**', '.github/workflows/framework.yml']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: SystemConfiguration }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/dyld, path: dyld }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/IOKit, path: IOKit }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/SDK, path: SDK }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/libsystem, path: libsystem }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/Foundation, path: Foundation }
+      - uses: actions/checkout@v4
+        with: { repository: pearOS-bsd/CoreGraphics, path: CoreGraphics }
+      - name: Build on FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.3"
+          usesh: true
+          run: |
+            set -e
+            pkg install -y git python3 perl5 llvm21
+            export PATH="/usr/local/llvm21/bin:$PATH"
+            H=dyld/tools/sdk
+            sh $H/fetch-sources.sh /root/oss && sh $H/build-migcom.sh /root/oss && sh $H/gen-headers.sh /root/oss/inc && sh $H/assemble-sdk.sh /root/oss
+            sh $H/try-appkit.sh /root/oss /nonexistent 0 || true
+            sh SystemConfiguration/framework/build.sh "$PWD/out"
+            test ! -s out/missing.txt
+            tar -C out -cf framework.tar SystemConfiguration.framework
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SystemConfiguration-framework-x86_64
+          path: framework.tar
+  same-as-apple:
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SystemConfiguration-framework-x86_64
+      - name: The same calls on the system's framework and on ours
+        run: |
+          mkdir fw && tar -C fw -xf framework.tar
+          codesign -f -s - fw/SystemConfiguration.framework/Versions/A/SystemConfiguration
+          sudo sh framework/test/run.sh fw "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sc-diff
+          path: out/*.*

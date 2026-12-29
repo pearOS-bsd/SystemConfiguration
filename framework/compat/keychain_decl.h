@@ -10,10 +10,11 @@ typedef struct { uint32_t count; SecKeychainAttribute *attr; } SecKeychainAttrib
 enum { kSecGenericPasswordItemClass = 'genp' };
 enum { kSecDescriptionItemAttr = 'desc', kSecLabelItemAttr = 'labl', kSecAccountItemAttr = 'acct', kSecServiceItemAttr = 'svce' };
 enum { kSecPreferencesDomainSystem = 1 };
+enum { kSecUseOnlyUID = 1 };	/* SecAccess.h, SecAccessOwnerType */
 #ifndef errSecItemNotFound
 enum { errSecItemNotFound = -25300 };
 #endif
-extern const CFStringRef kSecClass, kSecClassGenericPassword, kSecAttrService, kSecMatchSearchList, kSecReturnRef, kSecUseOnlyUID, kSecMatchLimit, kSecMatchLimitAll, kSecMatchLimitOne, kSecReturnAttributes, kSecReturnData, kSecReturnPersistentRef, kSecAttrAccount, kSecAttrAccessGroup, kSecAttrLabel, kSecAttrDescription;
+extern const CFStringRef kSecClass, kSecClassGenericPassword, kSecAttrService, kSecMatchSearchList, kSecReturnRef, kSecMatchLimit, kSecMatchLimitAll, kSecMatchLimitOne, kSecReturnAttributes, kSecReturnData, kSecReturnPersistentRef, kSecAttrAccount, kSecAttrAccessGroup, kSecAttrLabel, kSecAttrDescription;
 OSStatus SecItemCopyMatching(CFDictionaryRef query, CFTypeRef *result);
 OSStatus SecKeychainCopyDomainDefault(int domain, SecKeychainRef *keychain);
 OSStatus SecKeychainItemCopyContent(SecKeychainItemRef item, SecItemClass *itemClass, SecKeychainAttributeList *attrList, uint32_t *length, void **outData);
