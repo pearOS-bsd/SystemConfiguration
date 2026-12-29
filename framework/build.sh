@@ -14,6 +14,8 @@ for f in "$U/SystemConfiguration.fproj/SCD.c" "$MIG" "$I/mach/mach.h"; do [ -e "
 for p in IOStorageFamily Libnotify launchd mDNSResponder libresolv IONetworkingFamily IOSerialFamily ppp; do [ -d "$W/$p" ] || git clone -q --depth 1 "https://github.com/apple-oss-distributions/$p" "$W/$p"; done
 
 . "$H/headers.sh"
+# a header tree without extend-sdk.sh (dyld/tools/sdk) has no CrashReporterClient.h: the messages are dropped
+[ -f "$I/CrashReporterClient.h" ] || printf '#define CRSetCrashLogMessage(m) ((void)(m))\n#define CRSetCrashLogMessage2(m) ((void)(m))\n#define CRGetCrashLogMessage() ((const char *)0)\n' > "$F/CrashReporterClient.h"
 # the SDK's spawn.h is pthread's (dyld/tools/sdk flattens them into one): the one of libsyscall declares posix_spawn
 cp "$W/xnu/libsyscall/wrappers/spawn/spawn.h" "$F/spawn.h"
 mkdir -p "$F/IOKit/serial" "$F/IOKit/storage"; cp "$W"/IOStorageFamily/*.h "$F/IOKit/storage/"; cp "$(find "$W/IOSerialFamily/" -name IOSerialKeys.h | head -1)" "$F/IOKit/serial/"
