@@ -1,11 +1,12 @@
-# SystemConfiguration
+# SystemConfiguration (pearOS BSD)
 
-SystemConfiguration framework and the `configd` daemon (network configuration).
+SystemConfiguration.framework and the `configd` daemon (network configuration), both built from Apple's open source (configd-1405.120.5, APSL 2.0,
+`upstream/configd`, unmodified).
 
-**Status: planned** — this repository is empty until the work starts.  It is one piece of a cache of our own for pearOS (see `docs/development/CACHE-LIBRARIES.md` in https://github.com/pearOS-bsd/docs).
+* `configd/` — the daemon, its plug-ins and IPConfiguration (`configd/README.md`).  `configd/headers.sh` is the header tree it shares with the framework.
+* `framework/` — the framework as a Mach-O, built on FreeBSD: all 1125 exports of macOS 26.7.2.
+  `sh framework/build.sh [OUTDIR]`.  `framework/src` is our code (BSD-2-Clause): constants and VPN entry points the open source does not contain, and the
+  default computer and local host names of macOS 26.
+* `framework/test/run.sh` — one program run with the Mac's framework and with ours, outputs compared (also `scutil` and `networksetup`).
 
-Source: apple-oss-distributions/configd (APSL 2.0).
-
-## Upstream sources (starting point)
-`upstream/` holds unmodified source of other open projects (see [PROVENANCE.md](PROVENANCE.md): origin, commit, licence), taken so that this repository starts from working code instead of from nothing.  Our own work goes beside it, not inside it.
-The survey of the projects these come from: https://github.com/pearOS-bsd/docs/blob/main/development/EXISTING-PROJECTS.md
+Not built: the `SCHelper` tool and the `get-network-info` / `get-mobility-info` scripts of the framework bundle.

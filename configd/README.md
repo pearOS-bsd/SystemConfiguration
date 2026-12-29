@@ -1,5 +1,7 @@
 # configd
 
+The header tree comes from `configd/headers.sh`, shared with `framework/build.sh`.
+
 Apple's `configd` (`upstream/configd`, tag `configd-1405.120.5`, APSL 2.0, unmodified) built as one Mach-O daemon with its built-in plug-ins: IPMonitor,
 InterfaceNamer, KernelEventMonitor, LinkConfiguration, PreferencesMonitor, QoSMarking -- and with the IPConfiguration plug-in.
 
