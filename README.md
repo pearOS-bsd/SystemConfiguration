@@ -9,4 +9,8 @@ SystemConfiguration.framework and the `configd` daemon (network configuration), 
   default computer and local host names of macOS 26.
 * `framework/test/run.sh` — one program run with the Mac's framework and with ours, outputs compared (also `scutil` and `networksetup`).
 
-Not built: the `SCHelper` tool and the `get-network-info` / `get-mobility-info` scripts of the framework bundle.
+* `SCHelper` (privileged writes of preferences) is built by `framework/build.sh`; `framework/test/helper.sh` compares it both ways on a Mac.
+* `get-network-info` is Swift and is built on macOS (`framework/get-network-info.sh`, compared with Apple's by `framework/test/gni.sh`); `get-mobility-info`
+  is Apple's script.
+
+Not built: the PPPController, EAPOL and captive network plug-ins (other Apple projects), so VPN, PPP and 802.1X do not work.

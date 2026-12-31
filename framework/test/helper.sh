@@ -7,6 +7,9 @@ D=/private/var/tmp/pear-schelper; rm -rf "$D"; mkdir -p "$D" "$O"; O="$(cd "$O" 
 codesign -f -s - "$D/SystemConfiguration.framework/Versions/A/Helpers/SCHelper" "$D/SystemConfiguration.framework/Versions/A/SystemConfiguration" 2>/dev/null
 clang -arch x86_64 -w -o "$D/helpertest" "$H/helpertest.c" -framework CoreFoundation -framework SystemConfiguration || exit 1
 codesign -f -s - --entitlements "$H/helpertest.entitlements" "$D/helpertest" || exit 1
+# the write-access entitlement is restricted: a Mac that enforces that (GitHub runners) kills an ad hoc signed program that claims it, and nothing can be compared
+e=0; sudo -u "$U" "$D/helpertest" read > /dev/null 2>&1 || e=$?
+[ $e != 137 ] || { echo "SKIPPED: this Mac does not run an ad hoc signed program with the SCPreferences-write-access entitlement"; exit 0; }
 P=/Library/Preferences/SystemConfiguration/pear-helpertest.plist; APPLE=/System/Library/LaunchDaemons/com.apple.SCHelper.plist; OURS=org.pearos.SCHelper.test
 client() {	# output-file environment...
 	out=$1; shift

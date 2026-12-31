@@ -8,10 +8,13 @@ R="$(cd "$(dirname "$0")/.." && pwd)"; O="$(mkdir -p "${1:?output directory}" &&
 TAG=1.6.1; T="x86_64-apple-macos14.0"
 [ -d "$O/swift-argument-parser" ] || git clone -q --depth 1 -b $TAG https://github.com/apple/swift-argument-parser "$O/swift-argument-parser"
 A="$O/swift-argument-parser/Sources"
+# swiftc reads an @FILE argument list: directory names of the package have spaces
+files() { find "$A/$1" -name '*.swift' | sed 's/ /\\ /g' > "$O/$1.files"; }
+files ArgumentParserToolInfo; files ArgumentParser
 xcrun swiftc -target $T -O -whole-module-optimization -parse-as-library -emit-object -module-name ArgumentParserToolInfo -emit-module -emit-module-path "$O/ArgumentParserToolInfo.swiftmodule" \
-	-o "$O/toolinfo.o" $(find "$A/ArgumentParserToolInfo" -name '*.swift')
+	-o "$O/toolinfo.o" "@$O/ArgumentParserToolInfo.files"
 xcrun swiftc -target $T -O -whole-module-optimization -parse-as-library -emit-object -module-name ArgumentParserInternal -emit-module -emit-module-path "$O/ArgumentParserInternal.swiftmodule" \
-	-I "$O" -o "$O/parser.o" $(find "$A/ArgumentParser" -name '*.swift')
+	-I "$O" -o "$O/parser.o" "@$O/ArgumentParser.files"
 xcrun swiftc -target $T -O -parse-as-library -swift-version 5 -module-name get_network_info -I "$O" -o "$O/get-network-info" "$R"/upstream/configd/get-network-info/*.swift "$O/parser.o" "$O/toolinfo.o"
 codesign -f -s - "$O/get-network-info"
 echo "built $O/get-network-info"
