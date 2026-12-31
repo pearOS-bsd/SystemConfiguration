@@ -68,6 +68,18 @@ printf -- "--- !tapi-tbd\ntbd-version: 4\ntargets: [ x86_64-macos ]\ninstall-nam
 # Resources: the localized names (NetworkInterface.strings: "Ethernet"), the templates of a new network service, Info.plist
 cp "$S"/en.lproj/*.strings "$V/Resources/en.lproj/"; cp "$S/NetworkConfiguration.plist" "$V/Resources/"
 sed -e 's/$(EXECUTABLE_NAME)\|${EXECUTABLE_NAME}\|$(PRODUCT_NAME)\|${PRODUCT_NAME}/SystemConfiguration/g' -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)\|${PRODUCT_BUNDLE_IDENTIFIER}/com.apple.SystemConfiguration/g' "$S/Info.plist" > "$V/Resources/Info.plist"
+# Helpers/SCHelper: the tool that writes preferences on behalf of programs that may not (com.apple.SystemConfiguration.helper, started on demand by
+# framework/launchd/com.apple.SCHelper.plist).  It uses the framework's private names, so it links the objects it needs from the framework just built.
+mkdir -p "$O/helper" "$V/Helpers"
+for f in "$S/helper/SCHelper_server.c" "$O/mig/helperServer.c"; do
+	o="$O/helper/$(basename "$f" | tr . _).o"
+	"$CC" $CF -x c -std=gnu11 -c "$f" -o "$o" 2>"$o.log" || { echo "FAILED ${f#$R/}: $(grep -m1 error: "$o.log" | sed 's|.*error: ||')"; exit 1; }
+done
+stub SystemConfiguration /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+"$LD" -arch x86_64 -platform_version macos 14.0 14.0 -undefined dynamic_lookup -e _main -o "$V/Helpers/SCHelper" "$O"/helper/*.o "$O/fw/libSystem.tbd" $LIBS
+ln -s Versions/Current/Helpers "$O/SystemConfiguration.framework/Helpers"
+# Apple's job of it; SCHELPER_PREFIX is the folder the framework is installed in (the Mac's: /System/Library/Frameworks)
+sed "s|/System/Library/Frameworks/SystemConfiguration.framework|${SCHELPER_PREFIX:-/usr/local/lib/pear-systemconfiguration}/SystemConfiguration.framework|" "$S/helper/com.apple.SCHelper.plist" > "$O/com.apple.SCHelper.plist"
 ln -s A "$O/SystemConfiguration.framework/Versions/Current"
 ln -s Versions/Current/SystemConfiguration "$O/SystemConfiguration.framework/SystemConfiguration"
 ln -s Versions/Current/Resources "$O/SystemConfiguration.framework/Resources"

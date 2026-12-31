@@ -12,6 +12,7 @@ typedef uint32_t AuthorizationFlags;
 typedef struct { char bytes[32]; } AuthorizationExternalForm;
 enum { errAuthorizationSuccess = 0 };
 enum { kAuthorizationFlagDefaults = 0, kAuthorizationFlagInteractionAllowed = 1, kAuthorizationFlagExtendRights = 2, kAuthorizationFlagPreAuthorize = 16 };
+#define kAuthorizationEmptyEnvironment NULL
 OSStatus AuthorizationCreateFromExternalForm(const AuthorizationExternalForm *extForm, AuthorizationRef *authorization);
 OSStatus AuthorizationCopyRights(AuthorizationRef authorization, const AuthorizationRights *rights, const AuthorizationEnvironment *environment, AuthorizationFlags flags, AuthorizationRights **authorizedRights);
 OSStatus AuthorizationFree(AuthorizationRef authorization, AuthorizationFlags flags);
