@@ -3,10 +3,42 @@ name: framework
 # defined.  The macOS job then runs framework/test/run.sh: the same program on the system's framework and on ours, section by section.
 on:
   push:
-    paths: ['framework/**', 'configd/headers.sh', 'configd/compat/**', 'upstream/configd/**', '.github/workflows/framework.yml']
+    branches: ['**']
+    paths: ['framework/**','configd/headers.sh', 'configd/compat/**', 'upstream/configd/**', '.github/workflows/framework.yml']
   pull_request:
   workflow_dispatch:
 jobs:
+  get-network-info:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Apple's get-network-info (Swift)
+        run: sh framework/get-network-info.sh "$PWD/gni"
+      - name: Same files and commands as Apple's
+        run: sudo sh framework/test/gni.sh gni/get-network-info "$PWD/gni-test"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: get-network-info
+          path: gni/get-network-info
+  # the file iso/build.sh downloads (pearOS builds it on macOS: there is no Swift compiler on FreeBSD)
+  release:
+    needs: get-network-info
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: get-network-info }
+      - name: Publish release get-network-info
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view get-network-info >/dev/null 2>&1 || gh release create get-network-info --title "get-network-info (x86_64 macOS)" \
+            --notes "Built by CI from Apple's configd sources (APSL 2.0) with swift-argument-parser (Apache-2.0)."
+          gh release upload --clobber get-network-info get-network-info
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45

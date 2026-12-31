@@ -67,9 +67,13 @@ printf -- "--- !tapi-tbd\ntbd-version: 4\ntargets: [ x86_64-macos ]\ninstall-nam
 	-compatibility_version 1 -current_version 1405.120.5 -undefined dynamic_lookup -exported_symbols_list "$O/exports.txt" -o "$V/SystemConfiguration" "$O"/o/*.o "$O/fw/libSystem.tbd" $LIBS
 # Resources: the localized names (NetworkInterface.strings: "Ethernet"), the templates of a new network service, Info.plist
 cp "$S"/en.lproj/*.strings "$V/Resources/en.lproj/"; cp "$S/NetworkConfiguration.plist" "$V/Resources/"
+# the diagnostic programs of the Mac's Resources: get-mobility-info is Apple's script; get-network-info is Swift, built on macOS by framework/get-network-info.sh
+# (GNI = that program, when the caller has one)
+install -m 755 "$U/get-mobility-info" "$V/Resources/get-mobility-info"
+[ -z "${GNI:-}" ] || install -m 755 "$GNI" "$V/Resources/get-network-info"
 sed -e 's/$(EXECUTABLE_NAME)\|${EXECUTABLE_NAME}\|$(PRODUCT_NAME)\|${PRODUCT_NAME}/SystemConfiguration/g' -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)\|${PRODUCT_BUNDLE_IDENTIFIER}/com.apple.SystemConfiguration/g' "$S/Info.plist" > "$V/Resources/Info.plist"
 # Helpers/SCHelper: the tool that writes preferences on behalf of programs that may not (com.apple.SystemConfiguration.helper, started on demand by
-# framework/launchd/com.apple.SCHelper.plist).  It uses the framework's private names, so it links the objects it needs from the framework just built.
+# the job com.apple.SCHelper.plist written below).  It uses the framework's private names, so it links the objects it needs from the framework just built.
 mkdir -p "$O/helper" "$V/Helpers"
 for f in "$S/helper/SCHelper_server.c" "$O/mig/helperServer.c"; do
 	o="$O/helper/$(basename "$f" | tr . _).o"
