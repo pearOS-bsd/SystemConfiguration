@@ -9,7 +9,8 @@ InterfaceNamer, KernelEventMonitor, LinkConfiguration, PreferencesMonitor, QoSMa
 
 Needs the repositories `IOKit`, `SDK` and `libsystem` next to this one.  Output: `OUTDIR/configd`, the bundle directories
 (`OUTDIR/SystemConfiguration`, for `/System/Library/SystemConfiguration`), `symcheck` + `undefined.txt` (`symcheck undefined.txt` on the target lists the names
-no library there exports).  The launchd job is `launchd/com.apple.configd.plist` (as on macOS 26.7.2).
+no library there exports).  The launchd job is `launchd/com.apple.configd.plist`: the job of macOS 26.7.2 without the Mach names of plug-ins that are not
+built (EAPOLController, PPPController, captive network support).  A declared name that no program serves makes its clients wait for ever.
 
 `compat/` holds our declarations of the interfaces whose headers are not open (Network, NetworkExtension, CoreWiFi, DiskManagement, os_log ...); the code behind
 them is in the frameworks dyld finds at run time.

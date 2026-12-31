@@ -25,6 +25,10 @@ jobs:
         with: { repository: pearOS-bsd/Foundation, path: Foundation }
       - uses: actions/checkout@v4
         with: { repository: pearOS-bsd/CoreGraphics, path: CoreGraphics }
+      - name: The job declares no name without a server
+        # launchd keeps the messages of a declared name queued until a program checks in: with no plug-in behind it the client never gets an answer
+        run: |
+          if grep -E '<key>com\.apple\.(network\.EAPOLController|networking\.captivenetworksupport|SystemConfiguration\.PPPController)' SystemConfiguration/configd/launchd/com.apple.configd.plist; then exit 1; fi
       - name: Build on FreeBSD
         uses: vmactions/freebsd-vm@v1
         with:

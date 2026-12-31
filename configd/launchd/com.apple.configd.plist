@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The job as macOS 26.7.2 has it (configd.tproj/com.apple.configd.plist plus the Mach services of the plug-ins, read with plutil on the Mac). -->
+<!-- The job of macOS 26.7.2 (configd.tproj/com.apple.configd.plist plus the Mach services of the plug-ins, read with plutil on the Mac), with the names of
+     the plug-ins that are built.  A name no program serves must not be declared: launchd keeps its messages queued and the client waits for ever.  Left out
+     until their plug-ins exist: com.apple.network.EAPOLController, com.apple.networking.captivenetworksupport, com.apple.SystemConfiguration.PPPController
+     and -priv. -->
 <plist version="1.0">
 <dict>
 	<!-- XPC_FLAGS: the launchd of a Mac sets it in the environment of every job (libxpc takes bit 0 as "started by launchd", which configd asks with vproc_swap_integer(IS_MANAGED):
@@ -16,17 +19,13 @@
 	<key>Label</key> <string>com.apple.configd</string>
 	<key>MachServices</key>
 	<dict>
-		<key>com.apple.network.EAPOLController</key> <true/>
 		<key>com.apple.network.IPConfiguration</key> <true/>
-		<key>com.apple.networking.captivenetworksupport</key> <true/>
 		<key>com.apple.SystemConfiguration.configd</key> <true/>
 		<key>com.apple.SystemConfiguration.configd.watchdog</key> <true/>
 		<key>com.apple.SystemConfiguration.DNSConfiguration</key> <true/>
 		<key>com.apple.SystemConfiguration.IPMonitorControl</key> <true/>
 		<key>com.apple.SystemConfiguration.NetworkCategoryManager</key> <true/>
 		<key>com.apple.SystemConfiguration.NetworkInformation</key> <true/>
-		<key>com.apple.SystemConfiguration.PPPController</key> <true/>
-		<key>com.apple.SystemConfiguration.PPPController-priv</key> <true/>
 	</dict>
 	<key>MinimalBootProfile</key> <true/>
 	<key>POSIXSpawnType</key> <string>Interactive</string>
