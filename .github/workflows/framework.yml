@@ -89,11 +89,11 @@ jobs:
       - name: The same calls on the system's framework and on ours
         run: |
           mkdir fw && tar -C fw -xf framework.tar
-          codesign -f -s - fw/SystemConfiguration.framework/Versions/A/SystemConfiguration
+          codesign -f -s - fw/SystemConfiguration.framework/Versions/A/Helpers/SCHelper fw/SystemConfiguration.framework/Versions/A/SystemConfiguration
           sudo sh framework/test/run.sh fw "$PWD/out"
       - name: SCHelper writes preferences for an ordinary user, both ways
         run: |
-          codesign -f -s - fw/SystemConfiguration.framework/Versions/A/SystemConfiguration
+          codesign -f -s - fw/SystemConfiguration.framework/Versions/A/Helpers/SCHelper fw/SystemConfiguration.framework/Versions/A/SystemConfiguration
           sudo sh framework/test/helper.sh fw "$PWD/out/helper"
       - uses: actions/upload-artifact@v4
         if: always()
