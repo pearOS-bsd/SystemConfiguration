@@ -15,6 +15,6 @@ xcrun swiftc -target $T -O -whole-module-optimization -parse-as-library -emit-ob
 	-o "$O/toolinfo.o" "@$O/ArgumentParserToolInfo.files"
 xcrun swiftc -target $T -O -whole-module-optimization -parse-as-library -emit-object -module-name ArgumentParserInternal -emit-module -emit-module-path "$O/ArgumentParserInternal.swiftmodule" \
 	-I "$O" -o "$O/parser.o" "@$O/ArgumentParser.files"
-xcrun swiftc -target $T -O -parse-as-library -swift-version 5 -module-name get_network_info -I "$O" -o "$O/get-network-info" "$R"/upstream/configd/get-network-info/*.swift "$O/parser.o" "$O/toolinfo.o"
+xcrun swiftc -target $T -O -parse-as-library -swift-version 5 -enable-bare-slash-regex -module-name get_network_info -I "$O" -o "$O/get-network-info" "$R"/upstream/configd/get-network-info/*.swift "$O/parser.o" "$O/toolinfo.o"
 codesign -f -s - "$O/get-network-info"
 echo "built $O/get-network-info"
