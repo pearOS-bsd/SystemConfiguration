@@ -17,7 +17,7 @@ typedef void *nw_endpoint_t, *nw_path_evaluator_t, *nw_path_t, *nw_resolver_t, *
 void network_config_check_interface_settings(xpc_object_t interfaces);
 #define NW_NAT64_PREFIX_STR_LENGTH 128
 typedef void *nw_parameters_t, *nw_interface_t, *nw_resolver_config_t, *nw_nat64_prefixes_resolver_t;
-typedef struct { struct in6_addr data; uint32_t length; } nw_nat64_prefix_t;
+typedef struct { uint32_t length; uint8_t data[12]; } nw_nat64_prefix_t;	/* the layout nw_nat64_synthesize_v6 of the Mac reads: length first (bytes), then 12 bytes */
 typedef void (^nw_nat64_copy_prefixes_block_t)(int32_t num_prefixes, nw_nat64_prefix_t *prefixes);
 typedef enum { nw_resolver_protocol_dns53 = 1, nw_resolver_protocol_dot = 2, nw_resolver_protocol_doh = 3 } nw_resolver_protocol_t;
 typedef enum { nw_resolver_class_default_direct = 1, nw_resolver_class_designated_direct = 2 } nw_resolver_class_t;
