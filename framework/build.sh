@@ -61,6 +61,7 @@ stub() {	# name install-name
 stub CoreFoundation /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
 stub IOKit /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
 stub Security /System/Library/Frameworks/Security.framework/Versions/A/Security
+stub Network /System/Library/Frameworks/Network.framework/Versions/A/Network	# nw_*, copyconninfo (CFNetwork/network)
 stub libbsm /usr/lib/libbsm.0.dylib
 printf -- "--- !tapi-tbd\ntbd-version: 4\ntargets: [ x86_64-macos ]\ninstall-name: '/usr/lib/libSystem.B.dylib'\nexports:\n  - targets: [ x86_64-macos ]\n    symbols: [ dyld_stub_binder ]\n...\n" > "$O/fw/libSystem.tbd"
 "$LD" -arch x86_64 -platform_version macos 14.0 14.0 -dylib -install_name /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration \
